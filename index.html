@@ -73,12 +73,13 @@ header{padding:12px 14px 10px;background:#101725ef;border-bottom:1px solid #3341
     <div class="live"><span class="live-dot"></span> LIVE BATTLE</div>
     <div class="controls">
       <button class="icon-btn" id="muteBtn" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+      <button class="icon-btn" id="pauseBtn" title="Pause game" aria-label="Pause game" disabled>⏸</button>
       <button class="icon-btn" id="resetBtn" title="Reset" aria-label="Reset">↻</button>
       <button class="icon-btn" id="fullBtn" title="Fullscreen" aria-label="Fullscreen">⛶</button>
     </div>
   </div>
   <div class="timer-section">
-    <div class="timer" id="timer">30:00</div>
+    <div class="timer" id="timer">41:40</div>
     <div class="hook">MODI 🆚 RAHUL — WHO WILL WIN?</div>
     <div class="subhook">30 MINUTE DICE BATTLE • LIVE SCORE</div>
   </div>
@@ -90,14 +91,14 @@ header{padding:12px 14px 10px;background:#101725ef;border-bottom:1px solid #3341
     <div class="avatar-wrap"><img class="avatar" id="image1" alt="Narendra Modi portrait"></div>
     <div class="score-label">TOTAL SCORE</div><div class="score" id="score1">0</div>
     <div class="dice-stage"><div class="dice" id="dice1"></div></div>
-    <div class="roll-info">ROLLS: <b id="rolls1">0</b> / 360</div>
+    <div class="roll-info">ROLLS: <b id="rolls1">0</b> / 500</div>
   </section>
   <section class="party blue" id="party2">
     <div class="party-name">RAHUL GANDHI</div>
     <div class="avatar-wrap"><img class="avatar" id="image2" alt="Rahul Gandhi portrait"></div>
     <div class="score-label">TOTAL SCORE</div><div class="score" id="score2">0</div>
     <div class="dice-stage"><div class="dice" id="dice2"></div></div>
-    <div class="roll-info">ROLLS: <b id="rolls2">0</b> / 360</div>
+    <div class="roll-info">ROLLS: <b id="rolls2">0</b> / 500</div>
   </section>
 </main>
 <div class="footer">
@@ -117,11 +118,11 @@ header{padding:12px 14px 10px;background:#101725ef;border-bottom:1px solid #3341
 </div>
 <script>
 "use strict";
-const PARTY_1={name:"NARENDRA MODI",image:"https://commons.wikimedia.org/wiki/Special:FilePath/The_official_portrait_of_Shri_Narendra_Modi,_the_Prime_Minister_of_the_Republic_of_India.jpg"};
-const PARTY_2={name:"RAHUL GANDHI",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Rahul_Gandhi_(Portrait).png"};
-const TOTAL_SECONDS=1800, ROLLS_PER_PARTY=360;
+const PARTY_1={name:"NARENDRA MODI",image:"https://dly.delhi.gov.in/assets/images/photo-pm.png"};
+const PARTY_2={name:"RAHUL GANDHI",image:"https://upload.wikimedia.org/wikipedia/commons/9/91/Rahul_Gandhi.png"};
+const ROLLS_PER_PARTY=500, TOTAL_SECONDS=ROLLS_PER_PARTY*2*2.5;
 const patterns={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-const state={running:false,finished:false,muted:false,time:TOTAL_SECONDS,step:0,scores:[0,0],rolls:[0,0],timer:null,countdownTimer:null,rollTimer:null,rollIndex:0,rollPromise:Promise.resolve(),audio:null,raf:null};
+const state={running:false,paused:false,finished:false,muted:false,time:TOTAL_SECONDS,step:0,scores:[0,0],rolls:[0,0],timer:null,countdownTimer:null,rollTimer:null,rollIndex:0,rollPromise:Promise.resolve(),audio:null,raf:null};
 const $=id=>document.getElementById(id);
 function setupDice(n){$("dice"+n).innerHTML=Array.from({length:9},(_,i)=>`<span class="dot ${i===4?"on":""}"></span>`).join("");}
 function showDice(p,n){$("dice"+p).querySelectorAll(".dot").forEach((d,i)=>d.classList.toggle("on",patterns[n].includes(i)));}
@@ -140,13 +141,57 @@ function tone(freq,dur=.12,type="sine",vol=.07){
   g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+dur+.03);
 }
 function diceSound(){
-  // Short per-frame rattle while the die tumbles.
-  tone(115+Math.random()*210,.045,"triangle",.065);
+  // Procedural Ludo-style dice rattle: several quick plastic clicks per tumble.
+  const a=getAudio(); if(!a)return;
+  const now=a.currentTime;
+  for(let i=0;i<3;i++){
+    const start=now+i*(0.018+Math.random()*0.012);
+    const duration=0.025+Math.random()*0.018;
+    const length=Math.max(1,Math.floor(a.sampleRate*duration));
+    const buffer=a.createBuffer(1,length,a.sampleRate);
+    const data=buffer.getChannelData(0);
+    for(let j=0;j<length;j++){
+      const fade=1-j/length;
+      data[j]=(Math.random()*2-1)*fade;
+    }
+    const noise=a.createBufferSource();
+    noise.buffer=buffer;
+    const filter=a.createBiquadFilter();
+    filter.type="bandpass";
+    filter.frequency.value=900+Math.random()*1500;
+    filter.Q.value=0.8+Math.random()*1.2;
+    const gain=a.createGain();
+    const level=0.11+Math.random()*0.055;
+    gain.gain.setValueAtTime(0.001,start);
+    gain.gain.exponentialRampToValueAtTime(level,start+0.003);
+    gain.gain.exponentialRampToValueAtTime(0.001,start+duration);
+    noise.connect(filter);filter.connect(gain);gain.connect(a.destination);
+    noise.start(start);noise.stop(start+duration+0.005);
+  }
+  // A little hollow knock underneath the rattling clicks.
+  const osc=a.createOscillator(), body=a.createGain();
+  osc.type="triangle";
+  osc.frequency.setValueAtTime(170+Math.random()*100,now);
+  osc.frequency.exponentialRampToValueAtTime(75,now+0.055);
+  body.gain.setValueAtTime(0.001,now);
+  body.gain.exponentialRampToValueAtTime(0.075,now+0.004);
+  body.gain.exponentialRampToValueAtTime(0.001,now+0.065);
+  osc.connect(body);body.connect(a.destination);
+  osc.start(now);osc.stop(now+0.07);
 }
 function diceLandSound(value){
-  // A low wooden-style clack followed by a small bright tick.
-  tone(95+value*9,.11,"square",.055);
-  setTimeout(()=>tone(430+value*38,.075,"sine",.045),65);
+  // Distinct heavier dice-on-board clack, followed by a short wooden bounce.
+  const a=getAudio(); if(!a)return;
+  const now=a.currentTime;
+  const osc=a.createOscillator(),gain=a.createGain();
+  osc.type="triangle";
+  osc.frequency.setValueAtTime(115+value*8,now);
+  osc.frequency.exponentialRampToValueAtTime(48,now+0.12);
+  gain.gain.setValueAtTime(0.001,now);
+  gain.gain.exponentialRampToValueAtTime(0.20,now+0.004);
+  gain.gain.exponentialRampToValueAtTime(0.001,now+0.15);
+  osc.connect(gain);gain.connect(a.destination);osc.start(now);osc.stop(now+0.16);
+  setTimeout(()=>tone(260+value*24,.075,"triangle",.09),55);
 }
 function render(){
   for(let i=0;i<2;i++){const p=i+1;$("score"+p).textContent=state.scores[i].toLocaleString("en-IN");$("rolls"+p).textContent=state.rolls[i];$("bar"+(i+1)).style.width=(state.rolls[i]/ROLLS_PER_PARTY*50)+"%";}
@@ -163,40 +208,58 @@ function roll(p){
         dice.classList.remove("rolling");card.classList.remove("active");diceLandSound(value);
         state.scores[p-1]+=value;state.rolls[p-1]++;
         const score=$("score"+p);score.classList.remove("bump");void score.offsetWidth;score.classList.add("bump");
-        render();tone(330+value*55,.09,"sine",.045);resolve();
+        render();tone(330+value*55,.12,"sine",.11);resolve();
       }
     },65);
   });
+}
+function stopClocks(){
+  clearInterval(state.countdownTimer);clearInterval(state.rollTimer);
+  state.countdownTimer=null;state.rollTimer=null;
+}
+function startClocks(){
+  stopClocks();
+  state.countdownTimer=setInterval(()=>{
+    if(!state.running || state.paused)return;
+    state.time=Math.max(0,state.time-1);
+    $("timer").textContent=fmt(state.time);
+    if(state.time===0){
+      stopClocks();
+      $("status").textContent="FINAL ROLL • CALCULATING WINNER...";
+      Promise.resolve(state.rollPromise).then(()=>finishBattle());
+    }
+  },1000);
+  state.rollTimer=setInterval(()=>{
+    if(!state.running || state.paused || state.time<=0)return;
+    const player=(state.rollIndex%2===0)?1:2;
+    state.rollIndex++;
+    state.rollPromise=roll(player);
+  },2500);
 }
 function startBattle(){
   if(state.running)return;
   if(state.finished)resetBattle();
   getAudio();
-  state.running=true;state.finished=false;state.step=0;state.rollIndex=0;state.time=TOTAL_SECONDS;state.scores=[0,0];state.rolls=[0,0];
+  state.running=true;state.paused=false;state.finished=false;state.step=0;state.rollIndex=1;state.time=TOTAL_SECONDS;state.scores=[0,0];state.rolls=[0,0];
   $("resultOverlay").classList.remove("show");$("startBtn").disabled=true;$("startBtn").textContent="⚡ BATTLE IN PROGRESS";
+  $("pauseBtn").disabled=false;$("pauseBtn").textContent="⏸";$("pauseBtn").title="Pause game";
   $("status").textContent="DICE ROLLING • MAY THE BEST SCORE WIN";$("timer").textContent=fmt(TOTAL_SECONDS);render();
-  // Countdown updates every second; one player rolls every 2.5 seconds.
-  state.countdownTimer=setInterval(()=>{
-    if(!state.running)return;
-    state.time=Math.max(0,state.time-1);
-    $("timer").textContent=fmt(state.time);
-    if(state.time===0){
-      clearInterval(state.countdownTimer);state.countdownTimer=null;
-      clearInterval(state.rollTimer);state.rollTimer=null;
-      $("status").textContent="FINAL ROLL • CALCULATING WINNER...";
-      Promise.resolve(state.rollPromise).then(()=>finishBattle());
-    }
-  },1000);
-
-  // First die rolls as soon as Start is pressed; then alternate every 2.5 seconds.
-  state.rollIndex=1;
+  // The first roll is immediate; remaining turns alternate every 2.5 seconds.
   state.rollPromise=roll(1);
-  state.rollTimer=setInterval(()=>{
-    if(!state.running || state.time<=0)return;
-    const player=(state.rollIndex%2===0)?1:2;
-    state.rollIndex++;
-    state.rollPromise=roll(player);
-  },2500);
+  startClocks();
+}
+function togglePause(){
+  if(!state.running || state.finished)return;
+  if(!state.paused){
+    state.paused=true;stopClocks();
+    $("pauseBtn").textContent="▶";$("pauseBtn").title="Resume game";
+    $("status").textContent="GAME PAUSED • PRESS PLAY TO RESUME";
+  }else{
+    state.paused=false;
+    $("pauseBtn").textContent="⏸";$("pauseBtn").title="Pause game";
+    $("status").textContent="BATTLE RESUMED • DICE ROLLING";
+    startClocks();
+  }
 }
 function finishBattle(){
   if(state.finished)return;
@@ -213,12 +276,12 @@ function finishBattle(){
     $("resultScore").textContent=state.scores[winner-1].toLocaleString("en-IN")+" POINTS";
     $("resultMessage").textContent=PARTY_1.name+" "+state.scores[0].toLocaleString("en-IN")+"  |  "+PARTY_2.name+" "+state.scores[1].toLocaleString("en-IN");
   }
-  $("resultOverlay").classList.add("show");$("startBtn").disabled=false;$("startBtn").textContent="⚡ START NEW BATTLE";
+  $("resultOverlay").classList.add("show");$("pauseBtn").disabled=true;$("pauseBtn").textContent="⏸";$("startBtn").disabled=false;$("startBtn").textContent="⚡ START NEW BATTLE";
   $("status").textContent="BATTLE FINISHED";tone(660,.28,"sine",.1);setTimeout(()=>tone(880,.4,"sine",.1),180);launchFireworks();
 }
 function resetBattle(){
-  clearInterval(state.timer);clearInterval(state.countdownTimer);clearInterval(state.rollTimer);state.timer=null;state.countdownTimer=null;state.rollTimer=null;state.running=false;state.finished=false;state.step=0;state.rollIndex=0;state.time=TOTAL_SECONDS;
-  state.scores=[0,0];state.rolls=[0,0];$("timer").textContent="30:00";$("resultOverlay").classList.remove("show");
+  clearInterval(state.timer);stopClocks();state.timer=null;state.running=false;state.paused=false;state.finished=false;state.step=0;state.rollIndex=0;state.time=TOTAL_SECONDS;
+  state.scores=[0,0];state.rolls=[0,0];$("timer").textContent=fmt(TOTAL_SECONDS);$("pauseBtn").disabled=true;$("pauseBtn").textContent="⏸";$("pauseBtn").title="Pause game";$("resultOverlay").classList.remove("show");
   $("resultImage").style.display="block";$("startBtn").disabled=false;$("startBtn").textContent="⚡ START BATTLE";
   $("status").textContent="PRESS START BATTLE TO BEGIN";
   for(let p=1;p<=2;p++){showDice(p,1);$("dice"+p).classList.remove("rolling");$("party"+p).classList.remove("active");}
@@ -241,6 +304,7 @@ function launchFireworks(){
   }frame();
 }
 $("startBtn").addEventListener("click",startBattle);
+$("pauseBtn").addEventListener("click",togglePause);
 $("resetBtn").addEventListener("click",resetBattle);
 $("replayBtn").addEventListener("click",resetBattle);
 $("muteBtn").addEventListener("click",toggleMute);
