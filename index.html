@@ -1,1027 +1,251 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Live Party Battle</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
-
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Modi vs Rahul | Live Dice Battle</title>
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-:root {
-  --bg: #080b12;
-  --panel: #111722;
-  --border: #293242;
-  --orange: #ff7900;
-  --blue: #1685ff;
-  --white: #ffffff;
-}
-
-html, body {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: var(--bg);
-  color: var(--white);
-  font-family: Inter, sans-serif;
-  -webkit-tap-highlight-color: transparent;
-}
-
-body {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.game {
-  width: 100%;
-  max-width: 480px;
-  height: 100dvh;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  position: relative;
-  background: radial-gradient(circle at 50% 45%, #17202d 0%, #080b12 65%);
-}
-
-/* NAVBAR */
-
-header {
-  flex-shrink: 0;
-  padding: 12px 14px 13px;
-  background: #111722;
-  border-bottom: 1px solid var(--border);
-  z-index: 5;
-}
-
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 7px;
-}
-
-.live {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 1px;
-}
-
-.live-dot {
-  width: 9px;
-  height: 9px;
-  background: #ff3030;
-  border-radius: 50%;
-  box-shadow: 0 0 12px #ff3030;
-  animation: pulse 1s infinite;
-}
-
-@keyframes pulse {
-  50% { opacity: .35; }
-}
-
-.header-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.icon-btn {
-  width: 37px;
-  height: 37px;
-  border: 1px solid #344154;
-  border-radius: 10px;
-  background: #1b2533;
-  color: white;
-  font-size: 19px;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-}
-
-.icon-btn:active {
-  transform: scale(.92);
-}
-
-/* TIMER */
-
-.timer-section {
-  text-align: center;
-  padding: 12px 0 10px;
-}
-
-.timer {
-  font-size: clamp(48px, 13vw, 66px);
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  letter-spacing: -2px;
-  color: #fff;
-  text-shadow: 0 0 20px #ffffff30;
-}
-
-.hook {
-  text-align: center;
-  font-size: clamp(16px, 4.5vw, 21px);
-  line-height: 1.3;
-  font-weight: 900;
-  letter-spacing: .6px;
-  margin: 10px 0 3px;
-  color: #fff;
-  text-shadow: 0 2px 8px #0008;
-}
-
-.progress {
-  width: 100%;
-  height: 5px;
-  display: flex;
-  overflow: hidden;
-  background: #263142;
-  border-radius: 20px;
-}
-
-#bar1 {
-  width: 0%;
-  background: var(--orange);
-  transition: width .3s;
-}
-
-#bar2 {
-  width: 0%;
-  background: var(--blue);
-  transition: width .3s;
-}
-
-/* BATTLE AREA */
-
-.battle-area {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  padding: 12px 11px;
-}
-
-.party {
-  min-width: 0;
-  min-height: 0;
-  border-radius: 18px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 13px 7px;
-  position: relative;
-  overflow: hidden;
-}
-
-.party.orange {
-  background: linear-gradient(160deg, #2b1b11, #14151a 70%);
-  border: 1px solid #ff790080;
-  box-shadow: inset 0 0 25px #ff79001c, 0 0 16px #ff790015;
-}
-
-.party.blue {
-  background: linear-gradient(160deg, #10233b, #14151a 70%);
-  border: 1px solid #1685ff80;
-  box-shadow: inset 0 0 25px #1685ff1c, 0 0 16px #1685ff15;
-}
-
-.party-name {
-  width: 100%;
-  text-align: center;
-  font-size: clamp(15px, 4vw, 19px);
-  font-weight: 900;
-  letter-spacing: .5px;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.orange .party-name {
-  color: #ff9a43;
-}
-
-.blue .party-name {
-  color: #55a8ff;
-}
-
-.avatar {
-  width: clamp(100px, 27vw, 135px);
-  height: clamp(100px, 27vw, 135px);
-  border-radius: 50%;
-  object-fit: cover;
-  border: 4px solid currentColor;
-  background: #222b38;
-  box-shadow: 0 0 20px currentColor;
-}
-
-.orange .avatar {
-  color: var(--orange);
-}
-
-.blue .avatar {
-  color: var(--blue);
-}
-
-.score-label {
-  color: #aeb9ca;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-}
-
-.score {
-  font-size: clamp(48px, 13vw, 66px);
-  line-height: 1;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-}
-
-.orange .score {
-  color: var(--orange);
-  text-shadow: 0 0 18px #ff790070;
-}
-
-.blue .score {
-  color: var(--blue);
-  text-shadow: 0 0 18px #1685ff70;
-}
-
-/* DICE */
-
-.dice {
-  width: clamp(70px, 19vw, 90px);
-  height: clamp(70px, 19vw, 90px);
-  background: linear-gradient(145deg, #fff, #dce2eb);
-  border-radius: 16px;
-  padding: 12px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
-  gap: 4px;
-  box-shadow: 0 7px 18px #0008;
-  transform: rotate(0);
-}
-
-.dice.rolling {
-  animation: diceShake .09s infinite alternate;
-}
-
-@keyframes diceShake {
-  from { transform: rotate(-8deg) scale(.96); }
-  to { transform: rotate(8deg) scale(1.04); }
-}
-
-.dot {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: transparent;
-}
-
-.dot.active {
-  background: #17202d;
-  box-shadow: inset 0 1px 2px #0008;
-}
-
-.roll-info {
-  color: #aeb9ca;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.roll-info span {
-  color: white;
-}
-
-/* START BUTTON */
-
-.footer {
-  flex-shrink: 0;
-  padding: 8px 14px 14px;
-  background: linear-gradient(transparent, #080b12 25%);
-}
-
-.start-btn {
-  width: 100%;
-  min-height: 52px;
-  border: none;
-  border-radius: 14px;
-  color: white;
-  font-size: 16px;
-  font-weight: 900;
-  letter-spacing: 1px;
-  background: linear-gradient(100deg, #ff7900, #ff3d37);
-  box-shadow: 0 5px 22px #ff790045;
-  cursor: pointer;
-}
-
-.start-btn:active {
-  transform: scale(.98);
-}
-
-.start-btn:disabled {
-  opacity: .6;
-  cursor: not-allowed;
-}
-
-/* RESULT */
-
-.result-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  background: #050810f2;
-  display: none;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 25px;
-  text-align: center;
-  overflow: hidden;
-}
-
-.result-overlay.show {
-  display: flex;
-}
-
-.result-title {
-  font-size: clamp(27px, 8vw, 38px);
-  font-weight: 900;
-  margin-bottom: 16px;
-  z-index: 2;
-}
-
-.result-image {
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 5px solid white;
-  box-shadow: 0 0 35px #ffffff60;
-  margin-bottom: 18px;
-  z-index: 2;
-}
-
-.result-name {
-  font-size: 27px;
-  font-weight: 900;
-  margin-bottom: 10px;
-  z-index: 2;
-  overflow-wrap: anywhere;
-}
-
-.result-score {
-  font-size: 52px;
-  font-weight: 900;
-  z-index: 2;
-}
-
-.result-message {
-  color: #bdc7d5;
-  font-size: 14px;
-  margin-top: 8px;
-  z-index: 2;
-}
-
-.replay-btn {
-  margin-top: 28px;
-  padding: 15px 35px;
-  border: none;
-  border-radius: 12px;
-  background: linear-gradient(100deg, #ff7900, #1685ff);
-  color: white;
-  font-weight: 900;
-  font-size: 15px;
-  cursor: pointer;
-  z-index: 2;
-}
-
-#fireworks {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* RESPONSIVE */
-
-@media (max-height: 680px) {
-  header {
-    padding: 7px 11px;
-  }
-
-  .timer-section {
-    padding: 7px 0 5px;
-  }
-
-  .timer {
-    font-size: clamp(40px, 10vw, 52px);
-  }
-
-  .hook {
-    font-size: clamp(14px, 3.8vw, 18px);
-    margin: 7px 0 2px;
-  }
-
-  .battle-area {
-    padding: 7px 9px;
-    gap: 8px;
-  }
-
-  .party {
-    padding: 9px 5px;
-  }
-
-  .avatar {
-    width: clamp(90px, 22vw, 115px);
-    height: clamp(90px, 22vw, 115px);
-  }
-
-  .footer {
-    padding: 5px 12px 8px;
-  }
-
-  .start-btn {
-    min-height: 45px;
-  }
-}
-
-@media (max-width: 350px) {
-  .battle-area {
-    gap: 6px;
-    padding-left: 7px;
-    padding-right: 7px;
-  }
-
-  .party {
-    padding-left: 4px;
-    padding-right: 4px;
-  }
-
-  .party-name {
-    font-size: 14px;
-  }
-
-  .avatar {
-    width: 92px;
-    height: 92px;
-  }
-
-  .dice {
-    width: 68px;
-    height: 68px;
-  }
-}
+:root{--bg:#070a12;--orange:#ff7900;--blue:#1685ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#05070d;color:#fff;font-family:Inter,Arial,sans-serif}
+body{display:grid;place-items:center}
+.game{width:min(100vw,520px);height:100dvh;min-height:480px;position:relative;overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 38%,#1b2940 0%,#090d17 58%,#05070d 100%)}
+header,.battle-area,.footer{position:relative;z-index:1}
+header{padding:12px 14px 10px;background:#101725ef;border-bottom:1px solid #334155}
+.top{display:flex;justify-content:space-between;align-items:center}
+.live{font-weight:900;letter-spacing:1.5px;font-size:13px;display:flex;gap:8px;align-items:center}
+.live-dot{width:9px;height:9px;background:#ff3030;border-radius:50%;box-shadow:0 0 14px #ff3030;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
+.controls{display:flex;gap:7px}
+.icon-btn{height:36px;min-width:37px;padding:0 8px;border:1px solid #40506a;border-radius:10px;background:#202c3e;color:white;font-size:17px;cursor:pointer}
+.timer-section{text-align:center;padding:8px 0 9px}
+.timer{font-size:clamp(43px,12vw,64px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-2px;text-shadow:0 0 22px #fff4}
+.hook{font-size:clamp(13px,3.5vw,18px);font-weight:900;margin-top:7px;letter-spacing:.5px}
+.subhook{font-size:10px;color:#9eabc0;margin-top:4px;font-weight:700;letter-spacing:1px}
+.progress{height:7px;display:flex;background:#273449;border-radius:20px;overflow:hidden}
+#bar1{width:0;background:linear-gradient(90deg,#ff7900,#ffbd4a);transition:width .25s}
+#bar2{width:0;background:linear-gradient(90deg,#1685ff,#62c5ff);transition:width .25s}
+.battle-area{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px 10px}
+.party{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:12px 5px;border-radius:19px;position:relative;overflow:hidden;transition:filter .2s,transform .2s}
+.party.orange{background:linear-gradient(155deg,#42230f,#171923 65%);border:1px solid #ff790099;box-shadow:inset 0 0 30px #ff790020}
+.party.blue{background:linear-gradient(155deg,#102d50,#171923 65%);border:1px solid #1685ff99;box-shadow:inset 0 0 30px #1685ff20}
+.party.active{transform:scale(1.015);filter:brightness(1.25)}
+.party.active:after{content:"";position:absolute;inset:0;border:2px solid currentColor;border-radius:19px;pointer-events:none;box-shadow:inset 0 0 24px currentColor}
+.party-name{text-align:center;font-size:clamp(12px,3.5vw,18px);font-weight:900;line-height:1.15}
+.orange .party-name,.orange .score{color:#ff9b42}.blue .party-name,.blue .score{color:#64b5ff}
+.avatar-wrap{width:clamp(82px,23vw,132px);height:clamp(82px,23vw,132px)}
+.avatar{width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid currentColor;background:#263244;box-shadow:0 0 22px currentColor}
+.orange .avatar{color:var(--orange)}.blue .avatar{color:var(--blue)}
+.score-label{font-size:10px;color:#aebbd0;font-weight:900;letter-spacing:1.3px}
+.score{font-size:clamp(37px,10vw,62px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 20px currentColor}
+.score.bump{animation:bump .35s ease}
+@keyframes bump{50%{transform:scale(1.2)}}
+.dice-stage{width:clamp(68px,18vw,94px);height:clamp(68px,18vw,94px);display:grid;place-items:center;perspective:500px}
+.dice{width:100%;height:100%;background:linear-gradient(145deg,#fff,#cbd5e1);border-radius:16px;padding:11px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:4px;box-shadow:0 9px 22px #000a,inset 0 2px 4px #fff;transform-style:preserve-3d}
+.dice.rolling{animation:diceRoll .13s infinite alternate ease-in-out}
+@keyframes diceRoll{0%{transform:rotateX(-18deg) rotateY(-20deg) rotateZ(-7deg) scale(.94)}100%{transform:rotateX(22deg) rotateY(25deg) rotateZ(8deg) scale(1.06)}}
+.dot{border-radius:50%;background:transparent}
+.dot.on{background:radial-gradient(circle at 35% 30%,#344256,#101827);box-shadow:inset 0 1px 2px #0008}
+.roll-info{font-size:10px;color:#b7c3d5;font-weight:800;letter-spacing:.5px}.roll-info b{color:white}
+.footer{padding:8px 13px 13px;background:linear-gradient(transparent,#070a12 25%)}
+.start-btn{width:100%;height:51px;border:0;border-radius:14px;background:linear-gradient(100deg,#ff7900,#ed3e45);color:#fff;font-size:15px;font-weight:900;letter-spacing:1px;box-shadow:0 5px 24px #ff790045;cursor:pointer}
+.start-btn:disabled{opacity:.65;cursor:default}
+.status{text-align:center;color:#aab6c8;font-size:10px;margin-top:7px;font-weight:700;letter-spacing:.5px;min-height:12px}
+.note{font-size:9px;color:#77869d;text-align:center;margin-top:7px}
+.result-overlay{position:absolute;inset:0;z-index:5;background:#050810f5;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px}
+.result-overlay.show{display:flex}
+#fireworks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.result-title,.result-image,.result-name,.result-score,.result-message,.replay-btn{position:relative;z-index:1}
+.result-title{font-size:clamp(27px,8vw,39px);font-weight:900;margin-bottom:15px}
+.result-image{width:140px;height:140px;object-fit:cover;border-radius:50%;border:5px solid white;box-shadow:0 0 35px #fff8;margin-bottom:15px}
+.result-name{font-size:26px;font-weight:900}
+.result-score{font-size:clamp(34px,10vw,48px);font-weight:900;margin-top:4px}
+.result-message{font-size:12px;color:#bdc7d5;margin-top:7px;line-height:1.5}
+.replay-btn{margin-top:25px;padding:14px 30px;border:0;border-radius:12px;background:linear-gradient(100deg,#ff7900,#1685ff);color:white;font-weight:900;font-size:14px;cursor:pointer}
+@media(max-height:680px){header{padding:7px 11px 6px}.timer-section{padding:5px 0}.timer{font-size:clamp(37px,10vw,51px)}.battle-area{padding:7px;gap:7px}.party{padding:7px 4px}.avatar-wrap{width:clamp(72px,19vw,105px);height:clamp(72px,19vw,105px)}.footer{padding:5px 10px 8px}.start-btn{height:44px}}
+@media(min-width:700px){.game{height:min(100dvh,920px);border-left:1px solid #263449;border-right:1px solid #263449}}
 </style>
 </head>
-
 <body>
-
 <div class="game">
-
-  <header>
-    <div class="top">
-      <div class="live">
-        <span class="live-dot"></span>
-        LIVE
-      </div>
-
-      <div class="header-controls">
-        <button class="icon-btn" onclick="toggleMute()" id="muteBtn" aria-label="Mute">🔊</button>
-        <button class="icon-btn" onclick="resetBattle()" aria-label="Reset">↺</button>
-        <button class="icon-btn" onclick="toggleFullscreen()" id="fullscreenBtn" aria-label="Fullscreen">⛶</button>
-      </div>
+<header>
+  <div class="top">
+    <div class="live"><span class="live-dot"></span> LIVE BATTLE</div>
+    <div class="controls">
+      <button class="icon-btn" id="muteBtn" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+      <button class="icon-btn" id="resetBtn" title="Reset" aria-label="Reset">↻</button>
+      <button class="icon-btn" id="fullBtn" title="Fullscreen" aria-label="Fullscreen">⛶</button>
     </div>
-
-    <div class="timer-section">
-      <div id="timer" class="timer">30:00</div>
-      <div class="hook">30 MINUTE LIVE BATTLE — WHO WILL WIN?</div>
-    </div>
-
-    <div class="progress">
-      <div id="bar1"></div>
-      <div id="bar2"></div>
-    </div>
-  </header>
-
-  <main class="battle-area">
-
-    <section class="party orange">
-      <div class="party-name" id="name1"></div>
-
-      <img class="avatar" id="image1" src="" alt="Party 1">
-
-      <div class="score-label">TOTAL SCORE</div>
-      <div class="score" id="score1">0</div>
-
-      <div class="dice" id="dice1">
-        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
-        <div class="dot"></div><div class="dot active"></div><div class="dot"></div>
-        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
-      </div>
-
-      <div class="roll-info">ROLLS: <span id="rolls1">0</span>/900</div>
-    </section>
-
-    <section class="party blue">
-      <div class="party-name" id="name2"></div>
-
-      <img class="avatar" id="image2" src="" alt="Party 2">
-
-      <div class="score-label">TOTAL SCORE</div>
-      <div class="score" id="score2">0</div>
-
-      <div class="dice" id="dice2">
-        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
-        <div class="dot"></div><div class="dot active"></div><div class="dot"></div>
-        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
-      </div>
-
-      <div class="roll-info">ROLLS: <span id="rolls2">0</span>/900</div>
-    </section>
-
-  </main>
-
-  <div class="footer">
-    <button class="start-btn" id="startBtn" onclick="startBattle()">
-      ⚡ START BATTLE
-    </button>
   </div>
-
-  <div class="result-overlay" id="resultOverlay">
-    <canvas id="fireworks"></canvas>
-
-    <div class="result-title" id="resultTitle">🏆 WINNER!</div>
-    <img class="result-image" id="resultImage" src="" alt="Winner">
-    <div class="result-name" id="resultName"></div>
-    <div class="result-score" id="resultScore">0</div>
-    <div class="result-message" id="resultMessage">Congratulations!</div>
-
-    <button class="replay-btn" onclick="resetBattle()">
-      ↻ PLAY AGAIN
-    </button>
+  <div class="timer-section">
+    <div class="timer" id="timer">30:00</div>
+    <div class="hook">MODI 🆚 RAHUL — WHO WILL WIN?</div>
+    <div class="subhook">30 MINUTE DICE BATTLE • LIVE SCORE</div>
   </div>
-
+  <div class="progress"><div id="bar1"></div><div id="bar2"></div></div>
+</header>
+<main class="battle-area">
+  <section class="party orange" id="party1">
+    <div class="party-name">NARENDRA MODI</div>
+    <div class="avatar-wrap"><img class="avatar" id="image1" alt="Narendra Modi portrait"></div>
+    <div class="score-label">TOTAL SCORE</div><div class="score" id="score1">0</div>
+    <div class="dice-stage"><div class="dice" id="dice1"></div></div>
+    <div class="roll-info">ROLLS: <b id="rolls1">0</b> / 360</div>
+  </section>
+  <section class="party blue" id="party2">
+    <div class="party-name">RAHUL GANDHI</div>
+    <div class="avatar-wrap"><img class="avatar" id="image2" alt="Rahul Gandhi portrait"></div>
+    <div class="score-label">TOTAL SCORE</div><div class="score" id="score2">0</div>
+    <div class="dice-stage"><div class="dice" id="dice2"></div></div>
+    <div class="roll-info">ROLLS: <b id="rolls2">0</b> / 360</div>
+  </section>
+</main>
+<div class="footer">
+  <button class="start-btn" id="startBtn">⚡ START BATTLE</button>
+  <div class="status" id="status">PRESS START BATTLE TO BEGIN</div>
+  <div class="note">Virtual dice simulation • Scores are randomly generated</div>
 </div>
-
+<div class="result-overlay" id="resultOverlay">
+  <canvas id="fireworks"></canvas>
+  <div class="result-title" id="resultTitle">🏆 WINNER!</div>
+  <img class="result-image" id="resultImage" alt="Winner portrait">
+  <div class="result-name" id="resultName"></div>
+  <div class="result-score" id="resultScore"></div>
+  <div class="result-message" id="resultMessage"></div>
+  <button class="replay-btn" id="replayBtn">↻ PLAY AGAIN</button>
+</div>
+</div>
 <script>
-
-/* =========================================
-   EDIT YOUR PARTY DETAILS HERE
-   ========================================= */
-
-const PARTY_1 = {
-  name: "NARENDRA MODI",
-  image: "https://commons.wikimedia.org/wiki/Special:FilePath/The_official_portrait_of_Shri_Narendra_Modi,_the_Prime_Minister_of_the_Republic_of_India.jpg"
-};
-
-const PARTY_2 = {
-  name: "RAHUL GANDHI",
-  image: "https://commons.wikimedia.org/wiki/Special:FilePath/Rahul_Gandhi_(Portrait).png"
-};
-
-
-/* GAME CONFIGURATION */
-
-const TOTAL_SECONDS = 30 * 60;
-const TOTAL_ROLLS_PER_PARTY = TOTAL_SECONDS / 2;
-const ROLL_INTERVAL = 1000;
-
-const parties = {
-  1: PARTY_1,
-  2: PARTY_2
-};
-
-
-/* APPLY PARTY DETAILS */
-
-function applyPartySettings() {
-  document.getElementById("name1").textContent = PARTY_1.name;
-  document.getElementById("name2").textContent = PARTY_2.name;
-
-  const image1 = document.getElementById("image1");
-  const image2 = document.getElementById("image2");
-
-  image1.src = PARTY_1.image;
-  image1.alt = PARTY_1.name;
-
-  image2.src = PARTY_2.image;
-  image2.alt = PARTY_2.name;
+"use strict";
+const PARTY_1={name:"NARENDRA MODI",image:"https://commons.wikimedia.org/wiki/Special:FilePath/The_official_portrait_of_Shri_Narendra_Modi,_the_Prime_Minister_of_the_Republic_of_India.jpg"};
+const PARTY_2={name:"RAHUL GANDHI",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Rahul_Gandhi_(Portrait).png"};
+const TOTAL_SECONDS=1800, ROLLS_PER_PARTY=360;
+const patterns={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const state={running:false,finished:false,muted:false,time:TOTAL_SECONDS,step:0,scores:[0,0],rolls:[0,0],timer:null,countdownTimer:null,rollTimer:null,rollIndex:0,rollPromise:Promise.resolve(),audio:null,raf:null};
+const $=id=>document.getElementById(id);
+function setupDice(n){$("dice"+n).innerHTML=Array.from({length:9},(_,i)=>`<span class="dot ${i===4?"on":""}"></span>`).join("");}
+function showDice(p,n){$("dice"+p).querySelectorAll(".dot").forEach((d,i)=>d.classList.toggle("on",patterns[n].includes(i)));}
+function setPortrait(img,party){
+  img.src=party.image;
+  img.onerror=()=>{img.onerror=null;img.src="https://ui-avatars.com/api/?name="+encodeURIComponent(party.name)+"&background=263244&color=ffffff&size=256&bold=true";};
 }
-
-
-/* DICE PATTERNS */
-
-const dicePatterns = {
-  1: [4],
-  2: [0, 8],
-  3: [0, 4, 8],
-  4: [0, 2, 6, 8],
-  5: [0, 2, 4, 6, 8],
-  6: [0, 2, 3, 5, 6, 8]
-};
-
-
-/* GAME STATE */
-
-const state = {
-  running: false,
-  finished: false,
-  muted: false,
-  time: TOTAL_SECONDS,
-  step: 0,
-  votes1: 0,
-  votes2: 0,
-  rolls1: 0,
-  rolls2: 0,
-  timer: null,
-  rollInterval: null,
-  timeouts: [],
-  audio: null,
-  masterGain: null,
-  finishPending: false
-};
-
-
-/* AUDIO ENGINE */
-
-function getAudio() {
-  if (!state.audio) {
-    const AudioContextClass =
-      window.AudioContext || window.webkitAudioContext;
-
-    if (!AudioContextClass) return null;
-
-    state.audio = new AudioContextClass();
-    state.masterGain = state.audio.createGain();
-    state.masterGain.gain.value = state.muted ? 0 : 0.7;
-    state.masterGain.connect(state.audio.destination);
-  }
-
-  if (state.audio.state === "suspended") {
-    state.audio.resume();
-  }
-
-  return state.audio;
+function getAudio(){
+  if(state.muted)return null;
+  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!state.audio)state.audio=new C();if(state.audio.state==="suspended")state.audio.resume();return state.audio;}catch(e){return null;}
 }
-
-function getAudioOutput() {
-  const ctx = getAudio();
-  if (!ctx) return null;
-
-  return {
-    ctx,
-    output: state.masterGain
-  };
+function tone(freq,dur=.12,type="sine",vol=.07){
+  const a=getAudio();if(!a)return;
+  const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=freq;
+  g.gain.setValueAtTime(.001,a.currentTime);g.gain.exponentialRampToValueAtTime(vol,a.currentTime+.012);
+  g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+dur+.03);
 }
-
-function playTone(
-  frequency,
-  duration,
-  type = "sine",
-  volume = 0.15,
-  delay = 0
-) {
-  const audio = getAudioOutput();
-  if (!audio) return;
-
-  const { ctx, output } = audio;
-  const oscillator = ctx.createOscillator();
-  const gain = ctx.createGain();
-
-  oscillator.type = type;
-  oscillator.frequency.setValueAtTime(
-    frequency,
-    ctx.currentTime + delay
-  );
-
-  gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
-  gain.gain.linearRampToValueAtTime(
-    volume,
-    ctx.currentTime + delay + 0.02
-  );
-
-  gain.gain.exponentialRampToValueAtTime(
-    0.001,
-    ctx.currentTime + delay + duration
-  );
-
-  oscillator.connect(gain);
-  gain.connect(output);
-
-  oscillator.start(ctx.currentTime + delay);
-  oscillator.stop(ctx.currentTime + delay + duration + 0.03);
+function diceSound(){
+  // Short per-frame rattle while the die tumbles.
+  tone(115+Math.random()*210,.045,"triangle",.065);
 }
-
-
-/* REALISTIC DICE ROLL SOUND */
-
-function playDiceSound() {
-  const audio = getAudioOutput();
-  if (!audio) return;
-
-  const { ctx, output } = audio;
-  const now = ctx.currentTime;
-
-  function diceImpact(time, volume, frequency) {
-    const duration = 0.045;
-    const length = Math.floor(ctx.sampleRate * duration);
-
-    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-
-    for (let i = 0; i < length; i++) {
-      const fade = Math.pow(1 - i / length, 3);
-      data[i] = (Math.random() * 2 - 1) * fade;
-    }
-
-    const source = ctx.createBufferSource();
-    source.buffer = buffer;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.value = frequency;
-    filter.Q.value = 1.2;
-
-    const gain = ctx.createGain();
-
-    gain.gain.setValueAtTime(volume, time);
-    gain.gain.exponentialRampToValueAtTime(
-      0.001,
-      time + duration
-    );
-
-    source.connect(filter);
-    filter.connect(gain);
-    gain.connect(output);
-
-    source.start(time);
-    source.stop(time + duration);
-  }
-
-  // Dice shaking and rattling
-  for (let i = 0; i < 11; i++) {
-    const time = now + i * 0.038 + Math.random() * 0.018;
-
-    diceImpact(
-      time,
-      0.10 + Math.random() * 0.09,
-      900 + Math.random() * 1800
-    );
-  }
-
-  // Final dice landing
-  diceImpact(now + 0.38, 0.30, 650);
-  diceImpact(now + 0.42, 0.18, 1100);
-
-  // Low-frequency landing thump
-  const oscillator = ctx.createOscillator();
-  const gain = ctx.createGain();
-
-  oscillator.type = "sine";
-
-  oscillator.frequency.setValueAtTime(130, now + 0.38);
-  oscillator.frequency.exponentialRampToValueAtTime(
-    55,
-    now + 0.51
-  );
-
-  gain.gain.setValueAtTime(0.20, now + 0.38);
-  gain.gain.exponentialRampToValueAtTime(
-    0.001,
-    now + 0.53
-  );
-
-  oscillator.connect(gain);
-  gain.connect(output);
-
-  oscillator.start(now + 0.38);
-  oscillator.stop(now + 0.54);
+function diceLandSound(value){
+  // A low wooden-style clack followed by a small bright tick.
+  tone(95+value*9,.11,"square",.055);
+  setTimeout(()=>tone(430+value*38,.075,"sine",.045),65);
 }
-
-
-/* CELEBRATION SOUNDS */
-
-function crackerSound() {
-  for (let i = 0; i < 5; i++) {
-    playTone(
-      100 + Math.random() * 500,
-      0.15,
-      "sawtooth",
-      0.13,
-      i * 0.17
-    );
-  }
+function render(){
+  for(let i=0;i<2;i++){const p=i+1;$("score"+p).textContent=state.scores[i].toLocaleString("en-IN");$("rolls"+p).textContent=state.rolls[i];$("bar"+(i+1)).style.width=(state.rolls[i]/ROLLS_PER_PARTY*50)+"%";}
 }
-
-function crowdCheer() {
-  playTone(440, 0.6, "sawtooth", 0.09);
-  playTone(550, 0.7, "sawtooth", 0.07, 0.12);
-  playTone(660, 0.8, "sawtooth", 0.07, 0.25);
-  playTone(880, 0.6, "sine", 0.08, 0.4);
-}
-
-function whistle() {
-  playTone(1300, 0.5, "sine", 0.13);
-  playTone(1650, 0.5, "sine", 0.11, 0.22);
-  playTone(1900, 0.35, "sine", 0.09, 0.5);
-}
-
-function celebrationSound() {
-  crowdCheer();
-  crackerSound();
-  later(whistle, 500);
-  later(crackerSound, 1100);
-}
-
-
-/* TIMED CALLBACKS */
-
-function later(callback, delay) {
-  const id = setTimeout(() => {
-    state.timeouts = state.timeouts.filter(item => item !== id);
-    callback();
-  }, delay);
-
-  state.timeouts.push(id);
-  return id;
-}
-
-function clearAllTimeouts() {
-  state.timeouts.forEach(clearTimeout);
-  state.timeouts = [];
-}
-
-
-/* DICE DISPLAY */
-
-function showDice(party, number) {
-  const dice = document.getElementById("dice" + party);
-  const dots = dice.querySelectorAll(".dot");
-  const active = dicePatterns[number];
-
-  dots.forEach((dot, index) => {
-    dot.classList.toggle("active", active.includes(index));
+function fmt(t){return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");}
+function roll(p){
+  return new Promise(resolve=>{
+    const dice=$("dice"+p),card=$("party"+p);dice.classList.add("rolling");card.classList.add("active");
+    let ticks=0;
+    const spin=setInterval(()=>{
+      showDice(p,1+Math.floor(Math.random()*6));diceSound();ticks++;
+      if(ticks>=10){
+        clearInterval(spin);const value=1+Math.floor(Math.random()*6);showDice(p,value);
+        dice.classList.remove("rolling");card.classList.remove("active");diceLandSound(value);
+        state.scores[p-1]+=value;state.rolls[p-1]++;
+        const score=$("score"+p);score.classList.remove("bump");void score.offsetWidth;score.classList.add("bump");
+        render();tone(330+value*55,.09,"sine",.045);resolve();
+      }
+    },65);
   });
 }
-
-function animateDice(party, callback) {
-  const dice = document.getElementById("dice" + party);
-  let ticks = 0;
-
-  dice.classList.add("rolling");
-  playDiceSound();
-
-  const animation = setInterval(() => {
-    const randomNumber = Math.floor(Math.random() * 6) + 1;
-
-    showDice(party, randomNumber);
-    ticks++;
-
-    if (ticks >= 5) {
-      clearInterval(animation);
-      dice.classList.remove("rolling");
-
-      const finalNumber = Math.floor(Math.random() * 6) + 1;
-      showDice(party, finalNumber);
-
-      callback(finalNumber);
-    }
-  }, 75);
-
-  state.rollInterval = animation;
-}
-
-
-/* SCORE DISPLAY */
-
-function updateScores() {
-  document.getElementById("score1").textContent = state.votes1;
-  document.getElementById("score2").textContent = state.votes2;
-
-  document.getElementById("rolls1").textContent = state.rolls1;
-  document.getElementById("rolls2").textContent = state.rolls2;
-}
-
-
-/* PROGRESS DISPLAY */
-
-function updateProgress() {
-  document.getElementById("bar1").style.width =
-    (state.rolls1 / TOTAL_ROLLS_PER_PARTY * 50) + "%";
-
-  document.getElementById("bar2").style.width =
-    (state.rolls2 / TOTAL_ROLLS_PER_PARTY * 50) + "%";
-}
-
-
-/* ROLL PARTY */
-
-function rollParty(party) {
-  animateDice(party, number => {
-    if (party === 1) {
-      state.votes1 += number;
-      state.rolls1++;
-    } else {
-      state.votes2 += number;
-      state.rolls2++;
-    }
-
-    updateScores();
-    updateProgress();
-
-    if (
-      state.finishPending &&
-      state.rolls1 === TOTAL_ROLLS_PER_PARTY &&
-      state.rolls2 === TOTAL_ROLLS_PER_PARTY
-    ) {
-      completeBattle();
-    }
-  });
-}
-
-
-/* TIMER FORMAT: MM:SS */
-function formatTime(totalSeconds) {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
-}
-
-
-/* START BATTLE */
-
-function startBattle() {
-  if (state.running || state.finished) return;
-
+function startBattle(){
+  if(state.running)return;
+  if(state.finished)resetBattle();
   getAudio();
-
-  state.running = true;
-  state.finishPending = false;
-  state.time = TOTAL_SECONDS;
-  state.step = 0;
-  state.votes1 = 0;
-  state.votes2 = 0;
-  state.rolls1 = 0;
-  state.rolls2 = 0;
-
-  updateScores();
-  updateProgress();
-
-  document.getElementById("resultOverlay").classList.remove("show");
-
-  const startBtn = document.getElementById("startBtn");
-  startBtn.disabled = true;
-  startBtn.textContent = "⚡ BATTLE IN PROGRESS";
-
-  document.getElementById("timer").textContent = formatTime(TOTAL_SECONDS);
-
-  state.timer = setInterval(() => {
-    if (!state.running) return;
-
-    state.step++;
-    state.time = Math.max(0, TOTAL_SECONDS - state.step);
-
-    document.getElementById("timer").textContent =
-      formatTime(state.time);
-
-    if (state.step <= TOTAL_SECONDS) {
-      const party = state.step % 2 === 1 ? 1 : 2;
-      rollParty(party);
+  state.running=true;state.finished=false;state.step=0;state.rollIndex=0;state.time=TOTAL_SECONDS;state.scores=[0,0];state.rolls=[0,0];
+  $("resultOverlay").classList.remove("show");$("startBtn").disabled=true;$("startBtn").textContent="⚡ BATTLE IN PROGRESS";
+  $("status").textContent="DICE ROLLING • MAY THE BEST SCORE WIN";$("timer").textContent=fmt(TOTAL_SECONDS);render();
+  // Countdown updates every second; one player rolls every 2.5 seconds.
+  state.countdownTimer=setInterval(()=>{
+    if(!state.running)return;
+    state.time=Math.max(0,state.time-1);
+    $("timer").textContent=fmt(state.time);
+    if(state.time===0){
+      clearInterval(state.countdownTimer);state.countdownTimer=null;
+      clearInterval(state.rollTimer);state.rollTimer=null;
+      $("status").textContent="FINAL ROLL • CALCULATING WINNER...";
+      Promise.resolve(state.rollPromise).then(()=>finishBattle());
     }
+  },1000);
 
-    if (state.step >= TOTAL_SECONDS) {
-      clearInterval(state.timer);
-      state.timer = null;
-      state.finishPending = true;
-
-      document.getElementById("timer").textContent = "00:00";
-    }
-  }, ROLL_INTERVAL);
+  // First die rolls as soon as Start is pressed; then alternate every 2.5 seconds.
+  state.rollIndex=1;
+  state.rollPromise=roll(1);
+  state.rollTimer=setInterval(()=>{
+    if(!state.running || state.time<=0)return;
+    const player=(state.rollIndex%2===0)?1:2;
+    state.rollIndex++;
+    state.rollPromise=roll(player);
+  },2500);
 }
-
-
-/* COMPLETE BATTLE */
-
-function completeBattle() {
-  if (state.finished) return;
-
-  state.running = false;
-  state.finished = true;
-  state.finishPending = false;
+function finishBattle(){
+  if(state.finished)return;
+  state.running=false;state.finished=true;$("timer").textContent="00:00";
+  const winner=state.scores[0]===state.scores[1]?0:(state.scores[0]>state.scores[1]?1:2);
+  if(winner===0){
+    $("resultTitle").textContent="🤝 IT'S A DRAW!";$("resultName").textContent="WHAT A BATTLE!";
+    $("resultImage").style.display="none";
+    $("resultScore").textContent=state.scores[0].toLocaleString("en-IN")+" — "+state.scores[1].toLocaleString("en-IN");
+    $("resultMessage").textContent="Both sides finished with the same score.";
+  }else{
+    const party=winner===1?PARTY_1:PARTY_2;$("resultTitle").textContent="🏆 WINNER!";
+    $("resultName").textContent=party.name;$("resultImage").style.display="block";setPortrait($("resultImage"),party);
+    $("resultScore").textContent=state.scores[winner-1].toLocaleString("en-IN")+" POINTS";
+    $("resultMessage").textContent=PARTY_1.name+" "+state.scores[0].toLocaleString("en-IN")+"  |  "+PARTY_2.name+" "+state.scores[1].toLocaleString("en-IN");
+  }
+  $("resultOverlay").classList.add("show");$("startBtn").disabled=false;$("startBtn").textContent="⚡ START NEW BATTLE";
+  $("status").textContent="BATTLE FINISHED";tone(660,.28,"sine",.1);setTimeout(()=>tone(880,.4,"sine",.1),180);launchFireworks();
+}
+function resetBattle(){
+  clearInterval(state.timer);clearInterval(state.countdownTimer);clearInterval(state.rollTimer);state.timer=null;state.countdownTimer=null;state.rollTimer=null;state.running=false;state.finished=false;state.step=0;state.rollIndex=0;state.time=TOTAL_SECONDS;
+  state.scores=[0,0];state.rolls=[0,0];$("timer").textContent="30:00";$("resultOverlay").classList.remove("show");
+  $("resultImage").style.display="block";$("startBtn").disabled=false;$("startBtn").textContent="⚡ START BATTLE";
+  $("status").textContent="PRESS START BATTLE TO BEGIN";
+  for(let p=1;p<=2;p++){showDice(p,1);$("dice"+p).classList.remove("rolling");$("party"+p).classList.remove("active");}
+  render();if(state.raf)cancelAnimationFrame(state.raf);
+}
+function toggleMute(){state.muted=!state.muted;$("muteBtn").textContent=state.muted?"🔇":"🔊";if(!state.muted)tone(520,.1);}
+function toggleFullscreen(){
+  if(!document.fullscreenElement){document.querySelector(".game").requestFullscreen?.().catch(()=>{});}
+  else document.exitFullscreen?.();
+}
+function launchFireworks(){
+  const c=$("fireworks"),ctx=c.getContext("2d");const dpr=Math.min(devicePixelRatio||1,2);
+  c.width=c.clientWidth*dpr;c.height=c.clientHeight*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const w=c.clientWidth,h=c.clientHeight;let particles=[];
+  for(let k=0;k<6;k++){const x=Math.random()*w,y=h*(.18+Math.random()*.48);for(let i=0;i<45;i++){const a=Math.PI*2*i/45,s=1+Math.random()*3.5;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:50+Math.random()*20,color:`hsl(${Math.random()*360},100%,65%)`});}}
+  function frame(){
+    ctx.clearRect(0,0,w,h);particles=particles.filter(p=>p.life-->0);
+    for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.99;ctx.globalAlpha=Math.max(0,p.life/70);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill();}
+    ctx.globalAlpha=1;if(particles.length)state.raf=requestAnimationFrame(frame);
+  }frame();
+}
+$("startBtn").addEventListener("click",startBattle);
+$("resetBtn").addEventListener("click",resetBattle);
+$("replayBtn").addEventListener("click",resetBattle);
+$("muteBtn").addEventListener("click",toggleMute);
+$("fullBtn").addEventListener("click",toggleFullscreen);
+setupDice(1);setupDice(2);setPortrait($("image1"),PARTY_1);setPortrait($("image2"),PARTY_2);render();
+</script>
+</body>
+</html>
