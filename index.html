@@ -510,8 +510,8 @@ header {
     </div>
 
     <div class="timer-section">
-      <div id="timer" class="timer">30s</div>
-      <div class="hook">30 SECOND BATTLE — WHO WILL WIN?</div>
+      <div id="timer" class="timer">30:00</div>
+      <div class="hook">30 MINUTE LIVE BATTLE — WHO WILL WIN?</div>
     </div>
 
     <div class="progress">
@@ -536,7 +536,7 @@ header {
         <div class="dot"></div><div class="dot"></div><div class="dot"></div>
       </div>
 
-      <div class="roll-info">ROLLS: <span id="rolls1">0</span>/15</div>
+      <div class="roll-info">ROLLS: <span id="rolls1">0</span>/900</div>
     </section>
 
     <section class="party blue">
@@ -553,7 +553,7 @@ header {
         <div class="dot"></div><div class="dot"></div><div class="dot"></div>
       </div>
 
-      <div class="roll-info">ROLLS: <span id="rolls2">0</span>/15</div>
+      <div class="roll-info">ROLLS: <span id="rolls2">0</span>/900</div>
     </section>
 
   </main>
@@ -587,20 +587,20 @@ header {
    ========================================= */
 
 const PARTY_1 = {
-  name: "BJP",
-  image: "https://placehold.co/300x300/ff7900/ffffff?text=BJP"
+  name: "NARENDRA MODI",
+  image: "https://commons.wikimedia.org/wiki/Special:FilePath/The_official_portrait_of_Shri_Narendra_Modi,_the_Prime_Minister_of_the_Republic_of_India.jpg"
 };
 
 const PARTY_2 = {
-  name: "CONGRESS",
-  image: "https://placehold.co/300x300/1685ff/ffffff?text=CONGRESS"
+  name: "RAHUL GANDHI",
+  image: "https://commons.wikimedia.org/wiki/Special:FilePath/Rahul_Gandhi_portrait_(cropped).jpg"
 };
 
 
 /* GAME CONFIGURATION */
 
-const TOTAL_SECONDS = 30;
-const TOTAL_ROLLS_PER_PARTY = 15;
+const TOTAL_SECONDS = 30 * 60;
+const TOTAL_ROLLS_PER_PARTY = TOTAL_SECONDS / 2;
 const ROLL_INTERVAL = 1000;
 
 const parties = {
@@ -957,6 +957,14 @@ function rollParty(party) {
 }
 
 
+/* TIMER FORMAT: MM:SS */
+function formatTime(totalSeconds) {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+}
+
+
 /* START BATTLE */
 
 function startBattle() {
@@ -982,7 +990,7 @@ function startBattle() {
   startBtn.disabled = true;
   startBtn.textContent = "⚡ BATTLE IN PROGRESS";
 
-  document.getElementById("timer").textContent = TOTAL_SECONDS + "s";
+  document.getElementById("timer").textContent = formatTime(TOTAL_SECONDS);
 
   state.timer = setInterval(() => {
     if (!state.running) return;
@@ -991,7 +999,7 @@ function startBattle() {
     state.time = Math.max(0, TOTAL_SECONDS - state.step);
 
     document.getElementById("timer").textContent =
-      state.time + "s";
+      formatTime(state.time);
 
     if (state.step <= TOTAL_SECONDS) {
       const party = state.step % 2 === 1 ? 1 : 2;
@@ -1003,7 +1011,7 @@ function startBattle() {
       state.timer = null;
       state.finishPending = true;
 
-      document.getElementById("timer").textContent = "0s";
+      document.getElementById("timer").textContent = "00:00";
     }
   }, ROLL_INTERVAL);
 }
@@ -1016,257 +1024,4 @@ function completeBattle() {
 
   state.running = false;
   state.finished = true;
-  state.finishPending = false;
-
-  clearInterval(state.timer);
-  clearInterval(state.rollInterval);
-
-  state.timer = null;
-  state.rollInterval = null;
-
-  const startBtn = document.getElementById("startBtn");
-  startBtn.disabled = false;
-  startBtn.textContent = "🏆 BATTLE FINISHED";
-
-  showResult();
-}
-
-
-/* RESULT SCREEN */
-
-function showResult() {
-  const overlay = document.getElementById("resultOverlay");
-  const title = document.getElementById("resultTitle");
-  const image = document.getElementById("resultImage");
-  const name = document.getElementById("resultName");
-  const score = document.getElementById("resultScore");
-  const message = document.getElementById("resultMessage");
-
-  overlay.classList.add("show");
-
-  if (state.votes1 === state.votes2) {
-    title.textContent = "🤝 IT'S A TIE!";
-    image.style.display = "none";
-    name.textContent = PARTY_1.name + " & " + PARTY_2.name;
-    score.textContent = state.votes1 + " - " + state.votes2;
-    message.textContent = "What an incredible battle!";
-  } else {
-    const winner = state.votes1 > state.votes2 ? 1 : 2;
-    const winningScore = winner === 1 ? state.votes1 : state.votes2;
-
-    title.textContent = "🏆 WINNER!";
-    image.style.display = "block";
-    image.src = parties[winner].image;
-    image.alt = parties[winner].name;
-
-    name.textContent = parties[winner].name;
-    score.textContent = winningScore;
-
-    message.textContent =
-      "Final score: " + state.votes1 + " - " + state.votes2;
-  }
-
-  celebrationSound();
-  startFireworks();
-}
-
-
-/* FIREWORKS */
-
-let fireworksFrame = null;
-let fireworksInterval = null;
-let particles = [];
-
-function startFireworks() {
-  stopFireworks();
-
-  const canvas = document.getElementById("fireworks");
-  const ctx = canvas.getContext("2d");
-
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
-
-  canvas.width = width * devicePixelRatio;
-  canvas.height = height * devicePixelRatio;
-
-  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-
-  particles = [];
-
-  function burst() {
-    const x = Math.random() * width;
-    const y = Math.random() * height * 0.7;
-
-    for (let i = 0; i < 45; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = Math.random() * 3.5 + 1;
-
-      particles.push({
-        x,
-        y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        life: 1,
-        size: Math.random() * 3 + 1,
-        hue: Math.random() * 360
-      });
-    }
-  }
-
-  burst();
-  fireworksInterval = setInterval(burst, 700);
-
-  function animate() {
-    ctx.clearRect(0, 0, width, height);
-
-    particles.forEach(p => {
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += 0.035;
-      p.life -= 0.012;
-
-      ctx.globalAlpha = Math.max(0, p.life);
-      ctx.fillStyle = `hsl(${p.hue},100%,60%)`;
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    particles = particles.filter(p => p.life > 0);
-    ctx.globalAlpha = 1;
-
-    fireworksFrame = requestAnimationFrame(animate);
-  }
-
-  animate();
-}
-
-function stopFireworks() {
-  if (fireworksFrame) {
-    cancelAnimationFrame(fireworksFrame);
-    fireworksFrame = null;
-  }
-
-  if (fireworksInterval) {
-    clearInterval(fireworksInterval);
-    fireworksInterval = null;
-  }
-
-  particles = [];
-
-  const canvas = document.getElementById("fireworks");
-  const ctx = canvas.getContext("2d");
-
-  if (ctx) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-  }
-}
-
-
-/* RESET */
-
-function resetBattle() {
-  clearInterval(state.timer);
-  clearInterval(state.rollInterval);
-  clearAllTimeouts();
-  stopFireworks();
-
-  state.running = false;
-  state.finished = false;
-  state.finishPending = false;
-  state.time = TOTAL_SECONDS;
-  state.step = 0;
-  state.votes1 = 0;
-  state.votes2 = 0;
-  state.rolls1 = 0;
-  state.rolls2 = 0;
-
-  state.timer = null;
-  state.rollInterval = null;
-
-  document.getElementById("timer").textContent =
-    TOTAL_SECONDS + "s";
-
-  const startBtn = document.getElementById("startBtn");
-  startBtn.disabled = false;
-  startBtn.textContent = "⚡ START BATTLE";
-
-  document.getElementById("resultOverlay").classList.remove("show");
-  document.getElementById("resultImage").style.display = "block";
-
-  applyPartySettings();
-
-  showDice(1, 1);
-  showDice(2, 1);
-
-  document.getElementById("dice1").classList.remove("rolling");
-  document.getElementById("dice2").classList.remove("rolling");
-
-  updateScores();
-  updateProgress();
-}
-
-
-/* MUTE */
-
-function toggleMute() {
-  state.muted = !state.muted;
-
-  const button = document.getElementById("muteBtn");
-  button.textContent = state.muted ? "🔇" : "🔊";
-  button.setAttribute("aria-label", state.muted ? "Unmute" : "Mute");
-
-  if (state.masterGain && state.audio) {
-    state.masterGain.gain.setTargetAtTime(
-      state.muted ? 0 : 0.7,
-      state.audio.currentTime,
-      0.04
-    );
-  }
-}
-
-
-/* FULLSCREEN */
-
-function toggleFullscreen() {
-  if (
-    !document.fullscreenElement &&
-    !document.webkitFullscreenElement
-  ) {
-    const element = document.documentElement;
-
-    if (element.requestFullscreen) {
-      element.requestFullscreen();
-    } else if (element.webkitRequestFullscreen) {
-      element.webkitRequestFullscreen();
-    }
-  } else {
-    if (document.exitFullscreen) {
-      document.exitFullscreen();
-    } else if (document.webkitExitFullscreen) {
-      document.webkitExitFullscreen();
-    }
-  }
-}
-
-
-/* INITIALIZATION */
-
-document.addEventListener("DOMContentLoaded", () => {
-  applyPartySettings();
-  updateScores();
-  updateProgress();
-});
-
-window.addEventListener("pagehide", () => {
-  clearInterval(state.timer);
-  clearInterval(state.rollInterval);
-  clearAllTimeouts();
-  stopFireworks();
-});
-
-</script>
-
-</body>
-</html>
+  state.finishPending 
